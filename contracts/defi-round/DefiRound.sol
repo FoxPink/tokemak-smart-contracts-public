@@ -206,9 +206,12 @@ contract DefiRound is IDefiRound, Ownable {
 
     function getTokenValue(address token, uint256 balance) internal view returns (uint256 value) {
         uint256 tokenDecimals = ERC20(token).decimals();
-        (, int256 tokenRate, , , ) = AggregatorV3Interface(tokenSettings[token].oracle).latestRoundData();       
-        uint256 rate = tokenRate.toUint256();        
-        value = (balance.mul(rate)).div(10**tokenDecimals); //Chainlink USD prices are always to 8            
+        (uint80 roundId, int256 tokenRate, , uint256 updatedAt, ) = AggregatorV3Interface(tokenSettings[token].oracle).latestRoundData();
+        require(roundId > 0, "STALE_PRICE");
+        require(updatedAt > 0, "STALE_PRICE");
+        require(block.timestamp - updatedAt < 1 hours, "STALE_PRICE");
+        uint256 rate = tokenRate.toUint256();
+        value = (balance.mul(rate)).div(10**tokenDecimals); //Chainlink USD prices are always to 8
     }
 
     function totalValue() external view override returns (uint256) {

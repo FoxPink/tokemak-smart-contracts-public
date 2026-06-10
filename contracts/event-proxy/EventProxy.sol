@@ -111,7 +111,8 @@ contract EventProxy is Initializable, IEventProxy, Ownable {
         address[] storage destination = destinations[_sender][_eventType];
 
         uint256 index = 256**2 - 1;
-        for (uint256 i = 0; i < destination.length; i++) {
+        uint256 destLen = destination.length;
+        for (uint256 i = 0; i < destLen; i++) {
             if (destination[i] == _l2Endpoint) {
                 index = i;
                 break;
@@ -120,7 +121,7 @@ contract EventProxy is Initializable, IEventProxy, Ownable {
 
         require(index < 256**2 - 1, "DESTINATION_DOES_NOT_EXIST");
 
-        for (uint256 i = index; i < destination.length - 1; i++) {
+        for (uint256 i = index; i < destLen - 1; i++) {
             destination[i] = destination[i + 1];
         }
         destination.pop();

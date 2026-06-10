@@ -409,9 +409,10 @@ contract VoteTracker is Initializable, EventReceiver, IVoteTracker, Ownable, Pau
     }
 
     function _removeUserVoteKey(address account, bytes32 reactorKey) internal whenNotPaused {
-        for (uint256 i = 0; i < userVoteKeys[account].length; ++i) {
+        uint256 keyLen = userVoteKeys[account].length;
+        for (uint256 i = 0; i < keyLen; ++i) {
             if (userVoteKeys[account][i] == reactorKey) {
-                userVoteKeys[account][i] = userVoteKeys[account][userVoteKeys[account].length - 1];
+                userVoteKeys[account][i] = userVoteKeys[account][keyLen - 1];
                 userVoteKeys[account].pop();
                 break;
             }
